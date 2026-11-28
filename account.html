@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     box.innerHTML = `
       <ol>
         <li>Open your authenticator app and scan this code.<br>
-          <img src="${data.totp.qr_code}" alt="QR code for adding TechShield Solutions to your authenticator app" width="200" height="200" style="background:#fff;margin:10px 0"></li>
+          <img id="mfa-qr" alt="QR code for adding TechShield Solutions to your authenticator app" width="200" height="200" style="background:#fff;margin:10px 0;display:block"></li>
         <li>Can't scan? Enter this key instead: <code style="word-break:break-all">${TS.esc(data.totp.secret)}</code></li>
         <li>Type the 6-digit code the app shows:</li>
       </ol>
@@ -163,6 +163,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         <p style="margin-top:14px"><button class="btn btn-primary" type="submit">Confirm</button></p>
         <div id="enroll-out"></div>
       </form>`;
+    // Set the QR image through the DOM: Supabase returns an SVG data URL containing quotes,
+    // which would break an HTML attribute if inserted as text.
+    const qr = data.totp.qr_code;
+    document.getElementById("mfa-qr").src = qr.startsWith("data:image/svg+xml;utf-8,")
+      ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr.slice("data:image/svg+xml;utf-8,".length))
+      : qr;
     document.getElementById("mfa-verify").addEventListener("submit", async e => {
       e.preventDefault();
       const { error: vErr } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: document.getElementById("enroll-code").value.trim() });

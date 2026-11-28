@@ -42,7 +42,14 @@ supabase/seed.sql      inserts the services (generated from js/seed.js)
 img/                   photos (Pexels, free license) and logo
 ```
 
-## 1. Connect the database (Supabase, free)
+## 1. Database (Supabase, free) – already connected
+The live database is project `techshield-solutions` (ref `orajshnsceuqndganfxp`, US East) in the
+"TechShield Solutions" organization, and `js/config.js` already points to it. Email confirmation is
+off so sign-ups work instantly during demos. Note: free Supabase projects pause after about a week
+with no visits. If the site says it can't load services, open the Supabase dashboard and click
+**Restore project**.
+
+To set up a fresh copy from scratch instead:
 1. Create a project at supabase.com (Free plan).
 2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, click **Run**.
 3. New query again, paste `supabase/seed.sql`, click **Run**.
@@ -78,7 +85,7 @@ enabled for your account and which server to upload to.
 
 ## Run it locally
 Open a terminal in this folder and run `python -m http.server 8000`, then open http://localhost:8000.
-Until `js/config.js` is filled in, the site runs in **demo mode**: services come from `js/seed.js`
+If `js/config.js` is left blank, the site runs in **demo mode**: services come from `js/seed.js`
 and test orders are saved only in your browser.
 
 ## Changing services or prices

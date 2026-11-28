@@ -178,7 +178,7 @@ revoke all on function public.place_order(text, text, text, jsonb, date, text, t
 grant execute on function public.quote_order(jsonb) to anon, authenticated;
 grant execute on function public.place_order(text, text, text, jsonb, date, text, text, text, text, integer) to anon, authenticated;
 
--- Signed-in customers can see their own appointments (matched by account or verified email).
+-- Signed-in customers can see appointments they booked while signed in.
 create or replace function public.my_orders()
 returns jsonb
 language sql
@@ -194,7 +194,7 @@ as $$
              where oi.order_id = o.id) as services
     from public.orders o join public.customers c on c.id = o.customer_id
     where auth.uid() is not null
-      and (c.user_id = auth.uid() or lower(c.email) = lower(auth.jwt()->>'email'))
+      and c.user_id = auth.uid()
   ) t;
 $$;
 revoke all on function public.my_orders() from public, anon;
@@ -206,7 +206,7 @@ with (security_invoker = true) as
 select o.order_number, o.created_at, c.first_name, c.last_name, c.email,
        o.appointment_date, o.appointment_time, o.session_type,
        string_agg(s.name || ' x' || oi.quantity, ', ') as services,
-       o.total_cents / 100.0 as total_usd, o.paypal_order_id, o.status
+       round(o.total_cents / 100.0, 2) as total_usd, o.paypal_order_id, o.status
 from public.orders o
 join public.customers c on c.id = o.customer_id
 join public.order_items oi on oi.order_id = o.id

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+<title>TechShield Solutions | Remote Tech &amp; Security Help for Seniors and Families</title>
+<meta name="description" content="Patient, one-on-one remote help securing your phone, tablet and computer. Antivirus setup, password safety, parental controls and scam awareness.">
+</head>
+<body>
+<main id="main">
+  <section class="home-hero">
+    <div class="wrap home-hero-grid">
+      <div>
+        <h1>Computer and phone security help, without the jargon</h1>
+        <p class="sub">We help older adults and families lock down their devices against scams, viruses and account takeovers. A real specialist connects with you by phone or video and fixes things alongside you, step by step.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="services.html">Book a session online</a>
+          <a class="btn btn-ghost" href="tel:+19083316712">Call (908) 331-6712</a>
+        </div>
+        <ul class="hero-facts" id="hero-facts"></ul>
+      </div>
+      <div class="hero-photo">
+        <img src="img/hero-family-tablet.jpg" width="1400" height="1050" alt="A young man and woman help an older man use a tablet at the kitchen table.">
+        <div class="slot-card" id="slot-card"></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="helpbar" aria-label="Common problems">
+    <div class="wrap"><ul id="helpbar"></ul></div>
+  </nav>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>How a remote session works</h2>
+        <p class="lead">No driving, no waiting for a technician. Most problems are fixed in under an hour from your own couch.</p>
+        <ol class="numbered">
+          <li><strong>Book a time that suits you</strong>Pick your service, choose a day and time, and pay securely with PayPal or a card.</li>
+          <li><strong>We call you at your appointment time</strong>Your specialist calls or video-chats and, with your permission, shares your screen.</li>
+          <li><strong>Fix it together, at your pace</strong>We explain each change before we make it, then email you a short summary of everything we did.</li>
+        </ol>
+      </div>
+      <img src="img/video-session.jpg" width="1000" height="750" loading="lazy" alt="A woman at a desk on a video call with a support specialist on her laptop.">
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="wrap split reverse">
+      <div>
+        <h2>Patient help for older adults</h2>
+        <p>Fake virus warnings, "your account is locked" texts and phone calls pretending to be the bank are aimed squarely at seniors. We set up the protections that stop them, and teach you the warning signs so you can spot the next one yourself.</p>
+        <p><a href="services.html?q=scam">Scam awareness</a> · <a href="service.html?id=device-security-checkup">Security checkups</a> · <a href="service.html?id=password-safety-setup">Password help</a></p>
+      </div>
+      <img src="img/senior-phone-help.jpg" width="1000" height="750" loading="lazy" alt="A young woman shows an older woman something on a smartphone while they sit on a park bench.">
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>Safer devices for the whole family</h2>
+        <p>Kids get their first tablet younger every year. We set up content filters, screen-time limits, app approvals and location sharing on each device, then show you how to adjust them as your children grow.</p>
+        <p><a class="btn btn-primary btn-sm" href="service.html?id=family-protection-bundle">See the Family Protection Bundle</a></p>
+      </div>
+      <img src="img/parent-child-laptop.jpg" width="1000" height="750" loading="lazy" alt="A mother leans over her daughter's shoulder as they use a laptop together at home.">
+    </div>
+  </section>
+
+  <section class="section section-tint" aria-labelledby="prices-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2 id="prices-title">Flat, upfront prices</h2><p>The price you see is the price you pay. Every session is one-on-one.</p></div>
+        <a href="services.html">Search all services →</a>
+      </div>
+      <table class="price-table">
+        <caption class="visually-hidden">One-time services and prices</caption>
+        <thead><tr><th scope="col">Service</th><th scope="col">Time</th><th scope="col">Price</th><th scope="col"><span class="visually-hidden">Add to cart</span></th></tr></thead>
+        <tbody id="price-rows"><tr><td colspan="4">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="plans-title">
+    <div class="wrap">
+      <div class="section-head"><div><h2 id="plans-title">Ongoing protection plans</h2><p>A monthly checkup plus help whenever something looks wrong. Cancel any time.</p></div></div>
+      <div class="plans" id="plans"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="wrap faq">
+      <h2 id="faq-title">Common questions</h2>
+      <details><summary>Do I need to leave my home?</summary><p>No. Every session is done remotely by phone or a secure video call with screen sharing. You stay in control of your device the whole time.</p></details>
+      <details><summary>What if I'm not comfortable with technology?</summary><p>That's exactly who we're here for. We go at your pace, explain each step in plain language, and send you a written summary of what we changed.</p></details>
+      <details><summary>Which devices do you support?</summary><p>iPhones, iPads, Android phones and tablets, Windows PCs, Mac computers, and home Wi-Fi routers.</p></details>
+      <details><summary>How do I pay? Do you keep my card number?</summary><p>You pay through PayPal with a PayPal account or a credit or debit card. PayPal handles the payment, so your card number never reaches our servers.</p></details>
+      <details><summary>Can I cancel or reschedule?</summary><p>Yes. Contact us at least 24 hours before your appointment for a full refund or a free reschedule. See our <a href="policies.html#refunds">Refund and Cancellation Policy</a>.</p></details>
+      <details><summary>Will you ever call me out of the blue?</summary><p>Never. We only call at the appointment time you booked. If someone calls claiming to be TechShield (or Microsoft, Apple or your bank) and asks for remote access, hang up.</p></details>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="callband">
+        <img src="img/support-agent.jpg" width="900" height="900" loading="lazy" alt="A smiling support specialist wearing a headset.">
+        <div>
+          <h2>Not sure what you need?</h2>
+          <p>Call us and describe the problem in your own words. We'll tell you which service fits, or if you even need one.</p>
+          <a class="phone-big" href="tel:+19083316712">(908) 331-6712</a>
+          <p style="margin:6px 0 0">Monday to Saturday, 9 AM – 6 PM Eastern</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  document.getElementById("hero-facts").innerHTML = ["Flat, upfront prices", "Sessions as soon as tomorrow", "Free reschedule with 24 hours' notice"]
+    .map(t => `<li>${TS.icon("check")}${t}</li>`).join("");
+  document.getElementById("slot-card").innerHTML = `${TS.icon("calendar")}<p><strong>Book online in 2 minutes</strong>Pick a time, pay securely, done.</p>`;
+  let all = [];
+  try { all = await TS.db.listServices(); } catch (err) {
+    document.getElementById("price-rows").innerHTML = `<tr><td colspan="4">${TS.esc(err.message)}</td></tr>`; return;
+  }
+  const from = cat => Math.min(...all.filter(s => s.category === cat).map(s => s.price_cents));
+  const help = [
+    ["Viruses & pop-ups", "Device Security", "services.html?q=virus"],
+    ["Passwords & logins", "Accounts & Passwords", "services.html?category=Accounts%20%26%20Passwords"],
+    ["Parental controls", "Family Safety", "services.html?category=Family%20Safety"],
+    ["Home Wi-Fi", "Home Network", "services.html?category=Home%20Network"],
+    ["Scam lessons", "Education", "services.html?category=Education"]
+  ];
+  document.getElementById("helpbar").innerHTML = help.map(([t, cat, href]) =>
+    `<li><a href="${href}"><strong>${t}</strong><span>from ${TS.money(from(cat))}</span></a></li>`).join("");
+  const oneTime = all.filter(s => s.billing === "one_time");
+  document.getElementById("price-rows").innerHTML = oneTime.map(s => `
+    <tr><td><a class="name" href="service.html?id=${encodeURIComponent(s.slug)}">${TS.esc(s.name)}</a><span class="desc">${TS.esc(s.short_desc)}</span></td>
+        <td>${s.duration_min} min</td><td class="p">${TS.money(s.price_cents)}</td>
+        <td class="a"><button type="button" class="btn btn-ghost btn-sm" data-add="${TS.esc(s.slug)}" data-monthly="false">Add<span class="visually-hidden"> ${TS.esc(s.name)} to cart</span></button></td></tr>`).join("");
+  const plans = all.filter(s => s.billing === "monthly");
+  document.getElementById("plans").innerHTML = plans.map((s, i) => `
+    <div class="plan${i === 1 ? " featured" : ""}">
+      ${i === 1 ? '<span class="tag">Best for families</span>' : ""}
+      <h3>${TS.esc(s.name)}</h3>
+      <p class="amount">${TS.money(s.price_cents)} <small>/ month</small></p>
+      <p>${TS.esc(s.short_desc)}</p>
+      <ul class="checklist">${s.description.split(". ").slice(1, 4).map(x => `<li>${TS.icon("check")}<span>${TS.esc(x.replace(/\.$/, ""))}</span></li>`).join("")}</ul>
+      <button type="button" class="btn ${i === 1 ? "btn-primary" : "btn-ghost"}" data-add="${TS.esc(s.slug)}" data-monthly="true">Choose this plan</button>
+    </div>`).join("");
+});
+</script>
+</body>
+</html>

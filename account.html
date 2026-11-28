@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+<title>My Account | TechShield Solutions</title>
+</head>
+<body>
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>My account</h1>
+      <p>Sign in to see your appointments and protect your account with two-step verification. You can also check out as a guest without an account.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap" id="acct"><p>Loading…</p></div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const root = document.getElementById("acct");
+  const sb = TS.supabase;
+  const msg = (html, kind) => `<div class="notice notice-${kind || "info"}" role="${kind === "error" ? "alert" : "status"}">${html}</div>`;
+
+  if (!sb) {
+    root.innerHTML = msg("Customer accounts become available once the database is connected (see README). Guest checkout works in the meantime.");
+    return;
+  }
+
+  // Password rule shown to and enforced for customers
+  const strong = pw => pw.length >= 10 && /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /\d/.test(pw);
+
+  function signedOutView(note) {
+    root.innerHTML = `
+      ${note || ""}
+      <div class="grid grid-2" style="align-items:start">
+        <form class="card" id="signin" novalidate>
+          <h2>Sign in</h2>
+          <div class="field"><label for="si-email">Email</label><input id="si-email" type="email" autocomplete="email" required></div>
+          <div class="field" style="margin-top:14px"><label for="si-pw">Password</label><input id="si-pw" type="password" autocomplete="current-password" required></div>
+          <p style="margin-top:18px"><button class="btn btn-primary" type="submit">Sign in</button></p>
+          <div id="si-out"></div>
+        </form>
+        <form class="card" id="signup" novalidate>
+          <h2>Create an account</h2>
+          <div class="form-grid">
+            <div class="field"><label for="su-first">First name</label><input id="su-first" type="text" autocomplete="given-name" required></div>
+            <div class="field"><label for="su-last">Last name</label><input id="su-last" type="text" autocomplete="family-name" required></div>
+            <div class="field full"><label for="su-email">Email</label><input id="su-email" type="email" autocomplete="email" required></div>
+            <div class="field full"><label for="su-pw">Password</label><input id="su-pw" type="password" autocomplete="new-password" required aria-describedby="pw-rule">
+              <span class="hint" id="pw-rule">At least 10 characters, with an uppercase letter, a lowercase letter and a number.</span></div>
+          </div>
+          <p style="margin-top:18px"><button class="btn btn-primary" type="submit">Create account</button></p>
+          <div id="su-out"></div>
+        </form>
+      </div>`;
+
+    document.getElementById("signin").addEventListener("submit", async e => {
+      e.preventDefault();
+      const out = document.getElementById("si-out");
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("si-email").value.trim(), password: document.getElementById("si-pw").value });
+      if (error) { out.innerHTML = msg(TS.esc(error.message), "error"); return; }
+      route();
+    });
+    document.getElementById("signup").addEventListener("submit", async e => {
+      e.preventDefault();
+      const out = document.getElementById("su-out");
+      const v = id => document.getElementById(id).value.trim();
+      const pw = document.getElementById("su-pw").value;
+      if (!v("su-first") || !v("su-last")) { out.innerHTML = msg("Please enter your first and last name.", "error"); return; }
+      if (!strong(pw)) { out.innerHTML = msg("Please choose a stronger password: at least 10 characters with an uppercase letter, a lowercase letter and a number.", "error"); return; }
+      const { data, error } = await sb.auth.signUp({ email: v("su-email"), password: pw,
+        options: { data: { first_name: v("su-first"), last_name: v("su-last") }, emailRedirectTo: location.href.split("#")[0] } });
+      if (error) { out.innerHTML = msg(TS.esc(error.message), "error"); return; }
+      if (!data.session) out.innerHTML = msg("Almost done! Check your email and click the confirmation link, then sign in here.", "info");
+      else route();
+    });
+  }
+
+  function mfaChallengeView(factorId) {
+    root.innerHTML = `
+      <form class="card" id="mfa" style="max-width:480px" novalidate>
+        <h2>Two-step verification</h2>
+        <p>Open your authenticator app and enter the 6-digit code for TechShield Solutions.</p>
+        <div class="field"><label for="mfa-code">6-digit code</label><input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+        <p style="margin-top:18px"><button class="btn btn-primary" type="submit">Verify</button> <button class="btn btn-ghost" type="button" id="mfa-cancel">Sign out</button></p>
+        <div id="mfa-out"></div>
+      </form>`;
+    document.getElementById("mfa-code").focus();
+    document.getElementById("mfa-cancel").onclick = async () => { await sb.auth.signOut(); route(); };
+    document.getElementById("mfa").addEventListener("submit", async e => {
+      e.preventDefault();
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: document.getElementById("mfa-code").value.trim() });
+      if (error) { document.getElementById("mfa-out").innerHTML = msg("That code didn't work. Please try again.", "error"); return; }
+      route();
+    });
+  }
+
+  async function signedInView(user) {
+    const name = (user.user_metadata && user.user_metadata.first_name) || user.email;
+    const { data: factors } = await sb.auth.mfa.listFactors();
+    const totp = (factors && factors.totp || []).find(f => f.status === "verified");
+    root.innerHTML = `
+      <div class="grid grid-2" style="align-items:start">
+        <div class="card">
+          <h2>Welcome, ${TS.esc(name)}</h2>
+          <p class="hint">Signed in as ${TS.esc(user.email)}</p>
+          <h3 style="margin-top:24px">My appointments</h3>
+          <div id="orders"><p>Loading…</p></div>
+          <p style="margin-top:20px"><button class="btn btn-ghost" id="signout" type="button">Sign out</button></p>
+        </div>
+        <div class="card">
+          <h2>Two-step verification</h2>
+          <div id="mfa-box">${totp
+            ? msg("<strong>On.</strong> You'll be asked for a code from your authenticator app every time you sign in.", "info") +
+              `<button class="btn btn-ghost" id="mfa-off" type="button">Turn off two-step verification</button>`
+            : `<p>Add a second layer of protection. After you enter your password, you'll also enter a 6-digit code from a free authenticator app such as Google Authenticator or Microsoft Authenticator.</p>
+               <button class="btn btn-primary" id="mfa-on" type="button">Turn on two-step verification</button>`}</div>
+        </div>
+      </div>`;
+    document.getElementById("signout").onclick = async () => { await sb.auth.signOut(); route(); };
+    if (totp) document.getElementById("mfa-off").onclick = async () => { await sb.auth.mfa.unenroll({ factorId: totp.id }); route(); };
+    else document.getElementById("mfa-on").onclick = enrollMfa;
+
+    const { data, error } = await sb.rpc("my_orders");
+    const box = document.getElementById("orders");
+    if (error) { box.innerHTML = msg(TS.esc(error.message), "error"); return; }
+    box.innerHTML = !data.length ? `<p>No appointments yet. <a href="services.html">Browse services</a>.</p>` :
+      `<table class="cart-table"><caption class="visually-hidden">Your appointments</caption>
+        <thead><tr><th scope="col">Order</th><th scope="col">Appointment</th><th scope="col">Services</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody>${data.map(o => `<tr><td>${TS.esc(o.order_number)}</td>
+          <td>${TS.esc(o.appointment_date)}<br><span class="hint">${TS.esc(o.appointment_time)}</span></td>
+          <td>${TS.esc(o.services)}</td><td class="num">${TS.money(o.total_cents)}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  async function enrollMfa() {
+    const box = document.getElementById("mfa-box");
+    // remove any half-finished enrollment first
+    const { data: f } = await sb.auth.mfa.listFactors();
+    for (const old of (f && f.all || []).filter(x => x.status === "unverified")) await sb.auth.mfa.unenroll({ factorId: old.id });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "TechShield " + Date.now() });
+    if (error) { box.innerHTML = msg(TS.esc(error.message), "error"); return; }
+    box.innerHTML = `
+      <ol>
+        <li>Open your authenticator app and scan this code.<br>
+          <img src="${data.totp.qr_code}" alt="QR code for adding TechShield Solutions to your authenticator app" width="200" height="200" style="background:#fff;margin:10px 0"></li>
+        <li>Can't scan? Enter this key instead: <code style="word-break:break-all">${TS.esc(data.totp.secret)}</code></li>
+        <li>Type the 6-digit code the app shows:</li>
+      </ol>
+      <form id="mfa-verify" novalidate>
+        <div class="field"><label for="enroll-code">6-digit code</label><input id="enroll-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+        <p style="margin-top:14px"><button class="btn btn-primary" type="submit">Confirm</button></p>
+        <div id="enroll-out"></div>
+      </form>`;
+    document.getElementById("mfa-verify").addEventListener("submit", async e => {
+      e.preventDefault();
+      const { error: vErr } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: document.getElementById("enroll-code").value.trim() });
+      if (vErr) { document.getElementById("enroll-out").innerHTML = msg("That code didn't work. Check the time on your phone and try again.", "error"); return; }
+      TS.announce("Two-step verification is on.");
+      route();
+    });
+  }
+
+  async function route() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return signedOutView();
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      const { data: f } = await sb.auth.mfa.listFactors();
+      const totp = (f.totp || []).find(x => x.status === "verified");
+      if (totp) return mfaChallengeView(totp.id);
+    }
+    signedInView(session.user);
+  }
+  route();
+});
+</script>
+</body>
+</html>

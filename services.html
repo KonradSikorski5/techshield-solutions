@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+<title>Services | TechShield Solutions</title>
+<meta name="description" content="Search TechShield Solutions device security services: antivirus setup, password help, parental controls, Wi-Fi security and monthly care plans.">
+</head>
+<body>
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Our services</h1>
+      <p>Every service is done remotely by phone or video with a TechShield specialist. Search by what you need help with, like "virus protection" or "password help".</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap">
+      <form class="filters" id="filters" role="search">
+        <div class="field field-grow">
+          <label for="q">Search services</label>
+          <input id="q" name="q" type="search" placeholder="e.g. password help">
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category"><option value="">All categories</option></select>
+        </div>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+      <p class="result-count" id="count" role="status" aria-live="polite"></p>
+      <div class="grid grid-3" id="results"><p>Loading services…</p></div>
+    </div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const params = new URLSearchParams(location.search);
+  const qEl = document.getElementById("q"), catEl = document.getElementById("category");
+  const results = document.getElementById("results"), count = document.getElementById("count");
+  let all = [];
+  try { all = await TS.db.listServices(); }
+  catch (err) { results.innerHTML = `<p class="notice notice-error">${TS.esc(err.message)}</p>`; return; }
+
+  [...new Set(all.map(s => s.category))].forEach(c => catEl.insertAdjacentHTML("beforeend", `<option>${TS.esc(c)}</option>`));
+  qEl.value = params.get("q") || "";
+  catEl.value = params.get("category") || "";
+
+  function render() {
+    const q = qEl.value.trim(), cat = catEl.value;
+    const found = TS.search(all, q, cat);
+    const what = q ? ` for “${TS.esc(q)}”` : "";
+    count.innerHTML = `${found.length} service${found.length === 1 ? "" : "s"} found${what}${cat ? " in " + TS.esc(cat) : ""}.`;
+    const grouped = !q && !cat;
+    results.classList.toggle("grid", !grouped); results.classList.toggle("grid-3", !grouped);
+    results.innerHTML = !found.length ? "" : grouped
+      ? [...new Set(found.map(s => s.category))].map(c => `<section class="cat-group" aria-label="${TS.esc(c)}"><h2>${TS.esc(c)}</h2>
+          <div class="grid grid-3">${found.filter(s => s.category === c).map(TS.card).join("")}</div></section>`).join("")
+      : found.map(TS.card).join("");
+    if (!found.length) results.innerHTML =
+      `<div class="empty" style="grid-column:1/-1"><h2>No services match your search</h2>
+       <p>Try a simpler word like "virus", "password" or "kids", or <a href="about.html#contact">contact us</a> and we'll find the right help for you.</p></div>`;
+  }
+  document.getElementById("filters").addEventListener("submit", e => {
+    e.preventDefault();
+    const p = new URLSearchParams();
+    if (qEl.value.trim()) p.set("q", qEl.value.trim());
+    if (catEl.value) p.set("category", catEl.value);
+    history.replaceState(null, "", "services.html" + (p.toString() ? "?" + p : ""));
+    document.getElementById("site-search").value = qEl.value;
+    render();
+  });
+  catEl.addEventListener("change", () => document.getElementById("filters").requestSubmit());
+  render();
+});
+</script>
+</body>
+</html>

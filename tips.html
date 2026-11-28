@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+<title>Safety Tips | TechShield Solutions</title>
+<meta name="description" content="Free tips from TechShield Solutions on avoiding scams, protecting passwords and keeping kids safe online.">
+</head>
+<body>
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Free online safety tips</h1>
+      <p>Simple habits that stop most scams and break-ins. Based on guidance from the Federal Trade Commission (FTC) and the Cybersecurity and Infrastructure Security Agency (CISA).</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap grid grid-2" id="tips"></div>
+    <div class="wrap" style="margin-top:36px">
+      <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+        <div><h2 style="margin:0 0 6px">Want someone to set this up with you?</h2><p style="margin:0">Our specialists can walk you through every one of these tips, one-on-one.</p></div>
+        <a class="btn btn-primary" href="services.html">See our services</a>
+      </div>
+      <h2 style="margin-top:40px">Sources</h2>
+      <ul>
+        <li>Federal Trade Commission. “How to Recognize and Avoid Phishing Scams.” <a href="https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams">consumer.ftc.gov</a></li>
+        <li>Federal Trade Commission. “How To Avoid a Scam.” <a href="https://consumer.ftc.gov/articles/how-avoid-scam">consumer.ftc.gov</a></li>
+        <li>Cybersecurity and Infrastructure Security Agency. “Secure Our World.” <a href="https://www.cisa.gov/secure-our-world">cisa.gov</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tips = [
+    ["alert", "Slow down when someone rushes you", "Scammers create urgency: “your account will be closed,” “your grandson is in jail,” “your computer has a virus.” Hang up or close the message, then contact the company yourself using a number you already trust."],
+    ["phone", "Real tech support never calls you first", "Microsoft, Apple and your bank will not call or pop up a warning asking you to call a number or give remote access. If it happens, it's a scam."],
+    ["key", "Use a different password for every account", "When one website is breached, criminals try the same password everywhere. A password manager remembers long, unique passwords for you."],
+    ["lock", "Turn on two-step verification", "A code sent to your phone or app means a stolen password alone isn't enough to get into your email or bank."],
+    ["cloud", "Keep your devices updated", "Updates fix security holes that criminals already know about. Turn on automatic updates for your phone, computer and apps."],
+    ["family", "Use built-in parental controls", "Phones, tablets and game consoles include free tools for content filters, screen time and purchase approvals. Review them as your child grows."],
+    ["search", "Check links before you click", "Hover over or press and hold a link to see where it really goes. Be wary of misspelled company names and unexpected attachments."],
+    ["shield", "Pay safely", "Never pay with gift cards, wire transfers or cryptocurrency when someone asks unexpectedly. These are the payment methods scammers prefer."]
+  ];
+  document.getElementById("tips").innerHTML = tips.map(([ic, h, p]) =>
+    `<article class="card audience"><div class="icon-badge">${TS.icon(ic)}</div><div><h2 style="font-size:1.2rem">${h}</h2><p style="margin:0">${p}</p></div></article>`).join("");
+});
+</script>
+</body>
+</html>

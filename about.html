@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+<title>About Us | TechShield Solutions</title>
+<meta name="description" content="TechShield Solutions helps older adults and families secure their devices with patient, one-on-one remote support. Founded in Newark, NJ.">
+</head>
+<body>
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>About TechShield Solutions</h1>
+      <p>We started TechShield Solutions because too many people we know (parents, grandparents, neighbors) were being targeted by scams and didn't know who to trust for help.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap grid grid-2" style="align-items:start">
+      <div class="prose">
+                <h2>Patient, one-on-one help that leaves you more confident</h2>
+        <p>TechShield Solutions is an e-commerce business that helps people secure their personal devices through online technical assistance and security services. Many people, such as older adults and families with children, lack the knowledge or confidence to properly secure their devices from scams, malware and data breaches.</p>
+        <p>We fix that with simple, reliable and affordable support that is easy to find, book and pay for. Every session is one-on-one, every price is shown up front, and we explain each step in plain language so you understand what we did and why.</p>
+        <p>As scams and hackers become more sophisticated, keeping up with the right security settings gets harder. Our goal is to help every customer feel comfortable and confident using their devices.</p>
+      </div>
+      <div>
+        <img src="img/frustrated-laptop.jpg" width="1000" height="750" alt="A woman holds her head in frustration while looking at her laptop." style="width:100%;height:auto;border-radius:10px;margin-bottom:24px">
+        <div class="card">
+        <h2>What we believe</h2>
+        <ul class="checklist" id="values"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint" aria-labelledby="team-title">
+    <div class="wrap">
+      <h2 id="team-title">The co-founders</h2>
+      <p class="lead">TechShield Solutions was founded by five information technology students at the New Jersey Institute of Technology in Newark, NJ.</p>
+      <ul class="team">
+        <li><strong>Finn O’Donnell</strong>Co-founder &amp; Project Manager</li>
+        <li><strong>Christopher Torres</strong>Co-founder</li>
+        <li><strong>Konrad Sikorski</strong>Co-founder</li>
+        <li><strong>Shrvan Patel</strong>Co-founder</li>
+        <li><strong>Yousef Alshahed</strong>Co-founder</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="wrap grid grid-2" style="align-items:start">
+      <div>
+        <h2 id="contact-title">We're happy to help</h2>
+        <p>Not sure which service you need? Call or email us and we'll point you in the right direction. If you have trouble using any part of this website, we can book your appointment for you by phone or email.</p>
+      </div>
+      <div class="card">
+        <ul class="plain contact-list">
+          <li><span id="ic-phone"></span> <a href="tel:+19083316712">(908) 331-6712</a></li>
+          <li><span id="ic-mail"></span> <a href="mailto:fo75@njit.edu">fo75@njit.edu</a></li>
+          <li><span id="ic-home"></span> 323 Dr. Martin Luther King Jr. Blvd, Newark, NJ 07102</li>
+          <li><span id="ic-cal"></span> Sessions available 9:00 AM – 6:00 PM Eastern</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  ["No jargon. We explain everything in plain language.", "No pressure. We only recommend what you actually need.",
+   "No surprises. Prices are shown before you pay.", "Your privacy first. We collect only what we need and never sell it."]
+    .forEach(t => document.getElementById("values").insertAdjacentHTML("beforeend", `<li>${TS.icon("check")}<span>${t}</span></li>`));
+  document.getElementById("ic-phone").innerHTML = TS.icon("phone");
+  document.getElementById("ic-mail").innerHTML = TS.icon("key");
+  document.getElementById("ic-home").innerHTML = TS.icon("home");
+  document.getElementById("ic-cal").innerHTML = TS.icon("calendar");
+});
+</script>
+</body>
+</html>

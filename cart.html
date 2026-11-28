@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+<title>Your Cart | TechShield Solutions</title>
+</head>
+<body>
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Your cart</h1>
+      <p>Review your services, choose a time for your appointment, and pay securely with PayPal.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap" id="cart-root"><p>Loading your cart…</p></div>
+  </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const CFG = window.TECHSHIELD_CONFIG;
+  const root = document.getElementById("cart-root");
+  let all;
+  try { all = await TS.db.listServices(); }
+  catch (err) { root.innerHTML = `<p class="notice notice-error">${TS.esc(err.message)}</p>`; return; }
+
+  const lines = () => TS.cart.items()
+    .map(i => ({ ...i, s: all.find(s => s.slug === i.slug) }))
+    .filter(l => l.s);
+  const totalCents = () => lines().reduce((t, l) => t + l.s.price_cents * (l.s.billing === "monthly" ? 1 : l.qty), 0);
+
+  function tomorrow() { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }
+  const slots = ["9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM"];
+
+  function renderEmpty() {
+    root.innerHTML = `<div class="empty"><h2>Your cart is empty</h2><p>Find the help you need, then come back here to book a time.</p>
+      <a class="btn btn-primary" href="services.html">Browse services</a></div>`;
+  }
+
+  function renderTable() {
+    const ls = lines();
+    document.getElementById("cart-lines").innerHTML = ls.map(l => `
+      <tr>
+        <td><a href="service.html?id=${encodeURIComponent(l.slug)}"><strong>${TS.esc(l.s.name)}</strong></a><br>
+            <span class="hint">${TS.priceLabel(l.s)}</span></td>
+        <td>${l.s.billing === "monthly" ? '<span class="hint">1 plan</span>' :
+          `<label class="visually-hidden" for="qty-${l.slug}">Quantity for ${TS.esc(l.s.name)}</label>
+           <input class="qty" id="qty-${l.slug}" type="number" min="1" max="10" value="${l.qty}" data-qty="${l.slug}" inputmode="numeric">`}</td>
+        <td class="num">${TS.money(l.s.price_cents * (l.s.billing === "monthly" ? 1 : l.qty))}</td>
+        <td class="num"><button type="button" class="btn btn-ghost btn-sm" data-remove="${l.slug}">Remove<span class="visually-hidden"> ${TS.esc(l.s.name)}</span></button></td>
+      </tr>`).join("");
+    document.getElementById("cart-total").textContent = TS.money(totalCents());
+    const monthly = ls.some(l => l.s.billing === "monthly");
+    document.getElementById("monthly-note").hidden = !monthly;
+  }
+
+  function renderCheckout() {
+    if (!lines().length) return renderEmpty();
+    root.innerHTML = `
+    <div class="cart-layout">
+      <div>
+        <table class="cart-table">
+          <caption class="visually-hidden">Services in your cart</caption>
+          <thead><tr><th scope="col">Service</th><th scope="col">Qty</th><th scope="col" class="num">Price</th><th scope="col" class="num"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody id="cart-lines"></tbody>
+        </table>
+        <div class="total-row"><span>Total due today</span><span id="cart-total"></span></div>
+        <p class="hint" id="monthly-note" hidden>Care plans are billed monthly. Today's total includes the first month; cancel any time with 24 hours' notice.</p>
+        <p><a href="services.html">← Keep browsing</a></p>
+      </div>
+
+      <form class="card" id="checkout" novalidate aria-labelledby="co-title">
+        <h2 id="co-title">Book your appointment</h2>
+        <div id="form-errors" role="alert"></div>
+        <div class="form-grid">
+          <div class="field"><label for="first_name">First name</label><input id="first_name" type="text" autocomplete="given-name" required></div>
+          <div class="field"><label for="last_name">Last name</label><input id="last_name" type="text" autocomplete="family-name" required></div>
+          <div class="field full"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required aria-describedby="email-hint"><span class="hint" id="email-hint">We'll send your confirmation and session link here.</span></div>
+          <div class="field"><label for="appointment_date">Preferred date</label><input id="appointment_date" type="date" min="${tomorrow()}" required></div>
+          <div class="field"><label for="appointment_time">Preferred time (Eastern)</label>
+            <select id="appointment_time" required><option value="">Choose a time</option>${slots.map(s => `<option>${s}</option>`).join("")}</select></div>
+          <fieldset class="field full">
+            <legend>How should we connect?</legend>
+            <div class="radio-row">
+              <label><input type="radio" name="session_type" value="Video call with screen sharing" checked> Video call with screen sharing</label>
+              <label><input type="radio" name="session_type" value="Phone call"> Phone call</label>
+            </div>
+          </fieldset>
+          <div class="field full"><label for="device_notes">Which devices need help? <span class="hint">(optional)</span></label>
+            <textarea id="device_notes" maxlength="500" placeholder="e.g. iPhone 13 and a Windows laptop"></textarea></div>
+          <div class="field full">
+            <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input id="agree" type="checkbox" required style="width:22px;height:22px;margin-top:3px">
+              <span>I agree to the <a href="terms.html" target="_blank">Terms of Service</a> and <a href="policies.html#refunds" target="_blank">Refund Policy</a>, and I am 18 or older or have a parent or guardian's permission.</span></label>
+          </div>
+        </div>
+        <div class="notice notice-info"><strong>Test mode:</strong> payments run in the PayPal sandbox. Use a PayPal sandbox buyer account or a test card. No real money is charged.</div>
+        <div id="paypal-buttons" aria-label="Payment options"></div>
+        <p class="hint" id="pay-status" role="status"></p>
+      </form>
+    </div>`;
+    renderTable();
+    prefill();
+    mountPayPal();
+  }
+
+  root.addEventListener("change", e => {
+    const q = e.target.closest("[data-qty]");
+    if (q) { TS.cart.setQty(q.dataset.qty, parseInt(q.value, 10) || 1); renderTable(); }
+  });
+  root.addEventListener("click", e => {
+    const r = e.target.closest("[data-remove]");
+    if (r) { TS.cart.remove(r.dataset.remove); lines().length ? renderTable() : renderEmpty(); TS.announce("Removed from cart."); }
+  });
+
+  /* ---- pre-fill for signed-in customers ---- */
+  async function prefill() {
+    if (!TS.supabase) return;
+    const { data: { session } } = await TS.supabase.auth.getSession();
+    if (!session) return;
+    const u = session.user, m = u.user_metadata || {};
+    const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value && v) el.value = v; };
+    set("first_name", m.first_name); set("last_name", m.last_name); set("email", u.email);
+  }
+
+  /* ---- form validation ---- */
+  function readForm() {
+    const v = id => document.getElementById(id).value.trim();
+    return {
+      first_name: v("first_name"), last_name: v("last_name"), email: v("email"),
+      appointment_date: v("appointment_date"), appointment_time: v("appointment_time"),
+      session_type: document.querySelector('input[name="session_type"]:checked').value,
+      device_notes: v("device_notes"),
+      items: TS.cart.items().map(i => ({ slug: i.slug, qty: i.qty }))
+    };
+  }
+  function validate() {
+    const f = readForm(), errs = [];
+    const mark = (id, bad) => document.getElementById(id).setAttribute("aria-invalid", bad ? "true" : "false");
+    mark("first_name", !f.first_name); if (!f.first_name) errs.push(["first_name", "Enter your first name."]);
+    mark("last_name", !f.last_name); if (!f.last_name) errs.push(["last_name", "Enter your last name."]);
+    const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email);
+    mark("email", !emailOk); if (!emailOk) errs.push(["email", "Enter a valid email address."]);
+    const dateOk = f.appointment_date && f.appointment_date >= tomorrow();
+    mark("appointment_date", !dateOk); if (!dateOk) errs.push(["appointment_date", "Choose a date from tomorrow onward."]);
+    mark("appointment_time", !f.appointment_time); if (!f.appointment_time) errs.push(["appointment_time", "Choose a time."]);
+    const agreed = document.getElementById("agree").checked;
+    mark("agree", !agreed); if (!agreed) errs.push(["agree", "Please agree to the Terms of Service."]);
+    const box = document.getElementById("form-errors");
+    box.innerHTML = errs.length ? `<div class="notice notice-error"><strong>Please fix the following:</strong><ul>${errs.map(([id, m]) => `<li><a href="#${id}">${m}</a></li>`).join("")}</ul></div>` : "";
+    if (errs.length) box.querySelector("a").focus();
+    return errs.length ? null : f;
+  }
+
+  /* ---- successful order ---- */
+  async function finish(form, paypalOrderId, paidCents) {
+    const status = document.getElementById("pay-status");
+    status.textContent = "Payment received. Saving your appointment…";
+    try {
+      const res = await TS.db.placeOrder({ ...form, paypal_order_id: paypalOrderId, paid_cents: paidCents });
+      const summary = lines().map(l => TS.esc(l.s.name) + (l.s.billing === "monthly" || l.qty === 1 ? "" : " × " + l.qty)).join("<br>");
+      TS.cart.clear();
+      root.innerHTML = `
+        <div class="confirm">
+          <div class="icon-badge">${TS.icon("check")}</div>
+          <h2 tabindex="-1" id="done">Thank you, ${TS.esc(form.first_name)}! Your appointment is booked.</h2>
+          <p>A confirmation has been sent to <strong>${TS.esc(form.email)}</strong>. A TechShield specialist will contact you at your chosen time.</p>
+          <dl>
+            <dt>Order number</dt><dd>${TS.esc(res.order_number)}</dd>
+            <dt>Services</dt><dd>${summary}</dd>
+            <dt>Appointment</dt><dd>${TS.esc(new Date(form.appointment_date + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }))} at ${TS.esc(form.appointment_time)} (Eastern)</dd>
+            <dt>Session</dt><dd>${TS.esc(form.session_type)}</dd>
+            <dt>Total paid</dt><dd>${TS.money(res.total_cents)}</dd>
+            <dt>PayPal ID</dt><dd>${TS.esc(paypalOrderId)}</dd>
+          </dl>
+          <p style="margin-top:24px">Need to reschedule? Contact us at least 24 hours before your appointment.</p>
+          <a class="btn btn-primary" href="index.html">Back to home</a>
+        </div>`;
+      document.getElementById("done").focus();
+    } catch (err) {
+      status.innerHTML = `<span class="error-text">Your payment went through, but we couldn't save your appointment (${TS.esc(err.message)}). Please contact us with PayPal ID ${TS.esc(paypalOrderId)} and we'll book it for you.</span>`;
+    }
+  }
+
+  /* ---- PayPal ---- */
+  function loadPayPal() {
+    return new Promise((resolve, reject) => {
+      if (window.paypal) return resolve(window.paypal);
+      const s = document.createElement("script");
+      s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(CFG.paypalClientId || "test") +
+              "&currency=" + (CFG.currency || "USD") + "&intent=capture&components=buttons&enable-funding=card";
+      s.onload = () => window.paypal ? resolve(window.paypal) : reject(new Error("PayPal did not initialise"));
+      s.onerror = () => reject(new Error("Could not reach PayPal"));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function mountPayPal() {
+    const target = document.getElementById("paypal-buttons");
+    let formSnapshot = null;
+    try {
+      const paypal = await loadPayPal();
+      await paypal.Buttons({
+        style: { layout: "vertical", shape: "rect", label: "pay", height: 48 },
+        onClick: (_data, actions) => { formSnapshot = validate(); return formSnapshot ? actions.resolve() : actions.reject(); },
+        createOrder: async (_data, actions) => {
+          const q = await TS.db.quote(formSnapshot.items);           // price comes from the database
+          return actions.order.create({
+            intent: "CAPTURE",
+            purchase_units: [{
+              description: "TechShield Solutions services",
+              amount: { currency_code: CFG.currency || "USD", value: (q.total_cents / 100).toFixed(2) }
+            }]
+          });
+        },
+        onApprove: async (data, actions) => {
+          const details = await actions.order.capture();
+          const cap = details.purchase_units[0].payments.captures[0];
+          await finish(formSnapshot, data.orderID, Math.round(parseFloat(cap.amount.value) * 100));
+        },
+        onError: err => {
+          document.getElementById("pay-status").innerHTML = `<span class="error-text">PayPal reported a problem: ${TS.esc(err && err.message || err)}. Please try again.</span>`;
+        }
+      }).render(target);
+    } catch (err) {
+      target.innerHTML = `<p class="notice notice-error">The payment system couldn't load (${TS.esc(err.message)}). Check your internet connection and refresh the page.</p>`;
+      if (TS.db.mode === "demo") {
+        // Offline fallback for local testing only; never shown once the database is connected.
+        target.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost" id="simulate">Simulate a test payment (offline demo only)</button>`);
+        document.getElementById("simulate").addEventListener("click", async () => {
+          const f = validate(); if (!f) return;
+          const q = await TS.db.quote(f.items);
+          await finish(f, "SIMULATED-" + Date.now(), q.total_cents);
+        });
+      }
+    }
+  }
+
+  renderCheckout();
+});
+</script>
+</body>
+</html>

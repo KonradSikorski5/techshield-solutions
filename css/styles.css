@@ -162,7 +162,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .notice { border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
 .notice-info { background: #fff6e0; border: 1px solid #e9c46a; }
 .notice-error { background: #fdeceb; border: 1px solid #e3a6a0; color: var(--danger); }
-#paypal-buttons { margin-top: 20px; min-height: 50px; }
+/* PayPal's iframes use their own z-index; isolate them so they scroll under the sticky header */
+#paypal-buttons { margin-top: 20px; min-height: 50px; position: relative; z-index: 0; isolation: isolate; }
 .confirm { text-align: center; max-width: 640px; margin: 0 auto; }
 .confirm .icon-badge { margin: 0 auto 18px; width: 72px; height: 72px; background: #e0f1e6; color: var(--success); }
 .confirm dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; text-align: left; background: var(--tint); padding: 20px; border-radius: var(--radius); }
